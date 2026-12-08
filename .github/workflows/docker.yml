@@ -1,0 +1,43 @@
+name: docker-pr5
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker --version
+        run: docker --version
+
+      - name: docker build
+        run: docker build -t calories-pr5 .
+
+      - name: docker images
+        run: docker images calories-pr5
+
+      - name: run with default values
+        run: docker run --name calc-default calories-pr5
+
+      - name: run with env (lose)
+        run: docker run -e WEIGHT=60 -e HEIGHT=165 -e AGE=19 -e SEX=f -e ACTIVITY=low -e GOAL=lose --name calc-lose calories-pr5
+
+      - name: run with env (gain)
+        run: docker run -d -e WEIGHT=82 -e HEIGHT=188 -e AGE=21 -e ACTIVITY=high -e GOAL=gain --name calc-gain calories-pr5
+
+      - name: wrong input
+        run: docker run --rm -e WEIGHT=abc calories-pr5 || echo "exit code $?"
+
+      - name: docker ps -a
+        run: sleep 2 && docker ps -a
+
+      - name: docker logs calc-gain
+        run: docker logs calc-gain
+
+      - name: cleanup
+        run: |
+          docker rm calc-default calc-lose calc-gain
+          docker ps -a
